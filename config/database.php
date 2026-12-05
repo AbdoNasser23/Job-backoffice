@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\Support\Str;
+// use Illuminate\Support\Str;
 use Pdo\Mysql;
 
 return [
@@ -147,10 +147,7 @@ return [
 
         'client' => env('REDIS_CLIENT', 'phpredis'),
 
-        'options' => extension_loaded('pdo_mysql') ? array_filter([
-            Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            Mysql::ATTR_SSL_VERIFY_SERVER_CERT => true,
-        ]) : [],
+        'options' => [],
 
         'default' => [
             'url' => env('REDIS_URL'),
