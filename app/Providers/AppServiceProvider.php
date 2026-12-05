@@ -31,9 +31,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(JobCategory::class, CategoryPolicy::class);
         Gate::policy(JobVacancy::class, VacancyPolicy::class);
         Gate::policy(JobApplication::class,ApplicationPolicy::class);
-
-        if(app()->environment('production')){
-            URL::forceScheme('https');
-        }
+        URL::forceScheme('https');
     }
 }
