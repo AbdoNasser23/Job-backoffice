@@ -44,6 +44,20 @@ Route::middleware(['auth', 'role:admin,company_owner'])->group(function () {
     Route::get('/users/archived',[UserController::class,'archived'])->name('users.archived');
     Route::patch('/users/{user}/restore',[UserController::class,'restore'])->withTrashed()->name('users.restore');
     Route::resource('users',UserController::class);
+
+
+
+
+    //test
+
+    Route::get('/debug-https', function (\Illuminate\Http\Request $request) {
+    return response()->json([
+        'scheme' => $request->getScheme(),
+        'is_secure' => $request->isSecure(),
+        'forwarded_proto' => $request->header('x-forwarded-proto'),
+        'generated_url' => url('/logout'),
+    ]);
+});
 });
 
 require __DIR__.'/auth.php';
