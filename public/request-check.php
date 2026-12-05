@@ -1,9 +1,6 @@
 <?php
 
-use Illuminate\Contracts\Http\Kernel;
-use Illuminate\Http\Request;
-
-header('Content-Type: text/plain; charset=utf-8');
+use Illuminate\\Http\\Request;
 
 try {
     require __DIR__ . '/../vendor/autoload.php';
@@ -23,22 +20,29 @@ try {
         ]
     );
 
-    $kernel = $app->make(Kernel::class);
-    $response = $kernel->handle($request);
+    ob_start();
+    $app->handleRequest($request);
+    $body = ob_get_clean();
+    $status = http_response_code();
 
-    echo "REQUEST_PIPELINE_OK\n";
-    echo 'STATUS=' . $response->getStatusCode() . "\n";
-    echo 'CONTENT_LENGTH=' . strlen((string) $response->getContent()) . "\n";
-    echo 'CONTENT_TYPE=' . ($response->headers->get('Content-Type') ?? 'not-set') . "\n";
-    echo "BODY_PREVIEW_BEGIN\n";
-    echo substr((string) $response->getContent(), 0, 1000) . "\n";
-    echo "BODY_PREVIEW_END\n";
+    http_response_code(200);
+    header('Content-Type: text/plain; charset=utf-8');
 
-    $kernel->terminate($request, $response);
+    echo "APP_HANDLE_REQUEST_OK\\n";
+    echo 'ORIGINAL_STATUS=' . $status . "\\n";
+    echo 'CONTENT_LENGTH=' . strlen($body) . "\\n";
+    echo "BODY_PREVIEW_BEGIN\\n";
+    echo substr($body, 0, 1000) . "\\n";
+    echo "BODY_PREVIEW_END\\n";
 } catch (Throwable $e) {
+    if (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
     http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
     error_log('Request pipeline diagnostic failed: ' . $e);
-    echo "REQUEST_PIPELINE_FAILED\n";
-    echo get_class($e) . "\n";
-    echo $e->getMessage() . "\n";
+    echo "APP_HANDLE_REQUEST_FAILED\\n";
+    echo get_class($e) . "\\n";
+    echo $e->getMessage() . "\\n";
 }
